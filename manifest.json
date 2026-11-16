@@ -1,11 +1,9 @@
 {
 	"id": "appwrite-obsidian-sync",
-	"name": "AOS (Appwrite Obsidian Sync)",
+	"name": "Vault sync",
 	"version": "1.0.0",
-	"minAppVersion": "0.15.0",
-	"description": "Synchronizes your vault with Appwrite",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
-	"isDesktopOnly": false
+	"minAppVersion": "1.11.4",
+	"description": "Deelt een vault met je team via SQL Server.",
+	"author": "Gertjan van der Gugten",
+	"isDesktopOnly": true
 }

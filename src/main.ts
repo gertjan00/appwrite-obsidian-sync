@@ -1,45 +1,42 @@
-import { Plugin, requestUrl } from "obsidian";
-import {
-	MyPluginSettings,
-	DEFAULT_SETTINGS,
-	MyPluginSettingTab,
-} from "./settings";
-import { AppwriteService } from "appwrite/client";
+import { hostname } from "node:os";
+import { Plugin } from "obsidian";
+import { runAction } from "@/components/notify";
+import { IS_DEV_BUILD, startDevReload } from "@/dev/reload";
+import { renderStatusBar, Session } from "@/features/session";
+import { isConnectionFilledIn, parseSettings, PluginSettings, SettingsTab } from "@/features/settings";
 
-export default class MyPlugin extends Plugin {
-	public settings!: MyPluginSettings;
-	public appwrite!: AppwriteService;
+// Alleen de levenscyclus: instellingen laden, de sessie starten, UI registreren. De rest zit in features/.
+export default class VaultSyncPlugin extends Plugin {
+	private settings!: PluginSettings;
+	private session!: Session;
 
-	async onload() {
-		await this.loadSettings();
-		this.addSettingTab(new MyPluginSettingTab(this));
-		this.appwrite = new AppwriteService(this.settings, this.app);
-		this.appwrite.reconfigure();
+	public async onload(): Promise<void> {
+		this.settings = parseSettings(await this.loadData());
+		this.session = new Session({ app: this.app, settings: this.settings, deviceName: hostname() });
 
-		try {
-			const res = await this.appwrite.user.account.get();
-			console.log(res);
-			this.settings.loggedIn = true;
-		} catch (e: any) {
-			this.settings.loggedIn = false;
-			console.log(e?.message);
-		} finally {
-			this.saveSettings();
-		}
-		//
-	}
-
-	async onunload() {}
-
-	async loadSettings() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+		this.addSettingTab(
+			new SettingsTab({ plugin: this, settings: this.settings, session: this.session, saveSettings: () => this.saveData(this.settings) }),
 		);
+
+		const statusBar = this.addStatusBarItem();
+		renderStatusBar(statusBar, this.session.state);
+		this.register(this.session.onChange(() => renderStatusBar(statusBar, this.session.state)));
+
+		this.addCommand({
+			id: "connect",
+			name: "Opnieuw verbinden",
+			callback: () => runAction(() => this.session.connect()),
+		});
+
+		// verbinden pas als Obsidian klaar is, zodat het opstarten niet wacht op de database
+		this.app.workspace.onLayoutReady(() => {
+			if (isConnectionFilledIn(this.settings)) runAction(() => this.session.connect());
+		});
+
+		if (IS_DEV_BUILD) runAction(() => startDevReload(this));
 	}
 
-	async saveSettings() {
-		await this.saveData(this.settings);
+	public async onunload(): Promise<void> {
+		await this.session.close();
 	}
 }

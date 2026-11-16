@@ -11,59 +11,56 @@ if you want to view the source, please visit the github repository of this plugi
 `;
 
 const prod = process.argv[2] === "production";
+const RELEASE_FILES = ["main.js", "manifest.json", "styles.css"];
 
-let vaultPath = "C:/Dev/Obsidian/Main/.obsidian/plugins/appwrite-obsidian-sync"; //  Use forward slashes!
+// Dev: elke build gaat naar <OBSIDIAN_VAULT>/.obsidian/plugins/<id>/ en de plugin herlaadt zichzelf daar
+// (src/dev/reload.ts). OBSIDIAN_VAULT staat in .env.local; zonder die variabele stopt `npm run dev` direct.
+function pluginDirInVault() {
+	if (fs.existsSync(".env.local")) process.loadEnvFile(".env.local");
+	const vault = process.env.OBSIDIAN_VAULT;
+	if (!vault) throw new Error("OBSIDIAN_VAULT ontbreekt in .env.local (pad naar de vault voor de dev-build).");
+	if (!fs.existsSync(path.join(vault, ".obsidian"))) throw new Error(`Geen vault gevonden in OBSIDIAN_VAULT: ${vault}`);
+	const { id } = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+	return path.join(vault, ".obsidian", "plugins", id);
+}
 
-const copyBuildToObsidian = {
-	name: "copy-to-obsidian",
+function copyToVault(pluginDir, files) {
+	fs.mkdirSync(pluginDir, { recursive: true });
+	for (const file of files) {
+		if (fs.existsSync(file)) fs.copyFileSync(file, path.join(pluginDir, file));
+	}
+	console.info(`[dev] gekopieerd naar ${pluginDir}: ${files.join(", ")}`);
+}
+
+const pluginDir = prod ? null : pluginDirInVault();
+
+// readable-stream (via tedious) vraagt require("process/") en require("string_decoder/"), bedoeld voor de
+// npm-polyfills. In Obsidian desktop zijn dat gewoon de Node-modules; zonder dit vindt require ze niet.
+const nodeBuiltinWithSlash = {
+	name: "node-builtin-with-slash",
+	setup(build) {
+		build.onResolve({ filter: /^(process|string_decoder)\/$/ }, (args) => ({ path: args.path.slice(0, -1), external: true }));
+	},
+};
+
+const copyBuildToVault = {
+	name: "copy-to-vault",
 	setup(build) {
 		build.onEnd((result) => {
 			if (result.errors.length > 0) {
-				console.error(
-					"Build is not copied because the build failed.",
-					result.errors,
-				);
+				console.error("[dev] build mislukt, niet gekopieerd.");
 				return;
 			}
-
-			if (!vaultPath.endsWith("/")) {
-				vaultPath += "/";
-				console.info("added trailing '/' to vaultPath");
-			}
-
-			try {
-				if (!fs.existsSync(vaultPath)) {
-					fs.mkdirSync(vaultPath, { recursive: true });
-					console.info(
-						`Plugin folder not found, creating "${vaultPath}"`,
-					);
-				}
-
-				fs.copyFileSync("main.js", path.join(vaultPath, "main.js"));
-				fs.copyFileSync(
-					"manifest.json",
-					path.join(vaultPath, "manifest.json"),
-				);
-
-				if (fs.existsSync("styles.css")) {
-					fs.copyFileSync(
-						"styles.css",
-						path.join(vaultPath, "styles.css"),
-					);
-				}
-			} catch (error) {
-				console.error("Copy failed", error.message);
-			}
+			copyToVault(pluginDir, RELEASE_FILES);
 		});
 	},
 };
 
 const context = await esbuild.context({
-	banner: {
-		js: banner,
-	},
+	banner: { js: banner },
 	entryPoints: ["src/main.ts"],
 	bundle: true,
+	platform: "node",
 	external: [
 		"obsidian",
 		"electron",
@@ -79,15 +76,19 @@ const context = await esbuild.context({
 		"@lezer/highlight",
 		"@lezer/lr",
 		...builtinModules,
+		...builtinModules.map((name) => `node:${name}`),
 	],
+	define: { __DEV__: prod ? "false" : "true" },
 	format: "cjs",
-	target: "es2018",
+	target: "es2022",
 	logLevel: "info",
 	sourcemap: prod ? false : "inline",
+	// zonder de broncode in de map: scheelt ~10 MB per build die via SharePoint omhoog moet
+	sourcesContent: false,
 	treeShaking: true,
 	outfile: "main.js",
 	minify: prod,
-	plugins: [copyBuildToObsidian],
+	plugins: prod ? [nodeBuiltinWithSlash] : [nodeBuiltinWithSlash, copyBuildToVault],
 });
 
 if (prod) {
@@ -95,34 +96,12 @@ if (prod) {
 	process.exit(0);
 } else {
 	await context.watch();
-
-	const rootFilesToWatch = ["styles.css", "manifest.json"];
-
-	rootFilesToWatch.forEach((file) => {
-		if (fs.existsSync(file)) {
-			let timeout;
-			fs.watch(file, (eventType) => {
-				if (eventType === "change") {
-					clearTimeout(timeout);
-					timeout = setTimeout(() => {
-						try {
-							if (!fs.existsSync(vaultPath)) {
-								fs.mkdirSync(vaultPath, { recursive: true });
-							}
-
-							fs.copyFileSync(file, path.join(vaultPath, file));
-							console.info(
-								`[Watch] 🎨 ${file} gewijzigd en direct gekopieerd naar vault!`,
-							);
-						} catch (error) {
-							console.error(
-								`[Watch] ❌ Kopiëren van ${file} mislukt:`,
-								error.message,
-							);
-						}
-					}, 50);
-				}
-			});
-		}
-	});
+	// manifest.json en styles.css worden niet door esbuild gebouwd: apart in de gaten houden
+	for (const file of ["manifest.json", "styles.css"]) {
+		let timeout;
+		fs.watch(file, () => {
+			clearTimeout(timeout);
+			timeout = setTimeout(() => copyToVault(pluginDir, [file]), 50);
+		});
+	}
 }

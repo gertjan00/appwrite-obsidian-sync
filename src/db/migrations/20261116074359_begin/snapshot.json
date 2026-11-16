@@ -1,0 +1,373 @@
+{
+  "version": "2",
+  "dialect": "mssql",
+  "id": "9645bd65-6a10-427e-856e-57d6889c6d13",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "name": "devices",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "name": "members",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "name": "workspaces",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "last_seen_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "workspace_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "member_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "workspace_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "varchar(7)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "color",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "workspaces"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "workspaces"
+    },
+    {
+      "type": "nvarchar(200)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "workspaces"
+    },
+    {
+      "columns": [
+        {
+          "value": "workspace_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_devices_workspace",
+      "entityType": "indexes",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "member_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_devices_member",
+      "entityType": "indexes",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "workspace_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_members_workspace",
+      "entityType": "indexes",
+      "table": "members",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "workspace_id",
+        "name"
+      ],
+      "name": "uq_members_workspace_name",
+      "entityType": "uniques",
+      "table": "members",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "name"
+      ],
+      "name": "uq_workspaces_name",
+      "entityType": "uniques",
+      "table": "workspaces",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "workspace_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "workspaces",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "devices_workspace_id_workspaces_id_fk",
+      "entityType": "fks",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "member_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "members",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "devices_member_id_members_id_fk",
+      "entityType": "fks",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "workspace_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "workspaces",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "members_workspace_id_workspaces_id_fk",
+      "entityType": "fks",
+      "table": "members",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "name": "devices_pkey",
+      "table": "devices",
+      "schema": "dbo",
+      "entityType": "pks"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "name": "members_pkey",
+      "table": "members",
+      "schema": "dbo",
+      "entityType": "pks"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "name": "workspaces_pkey",
+      "table": "workspaces",
+      "schema": "dbo",
+      "entityType": "pks"
+    },
+    {
+      "column": "id",
+      "nameExplicit": false,
+      "default": "(NEWID())",
+      "name": "devices_id_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "devices"
+    },
+    {
+      "column": "created_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "devices_created_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "devices"
+    },
+    {
+      "column": "last_seen_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "devices_last_seen_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "devices"
+    },
+    {
+      "column": "id",
+      "nameExplicit": false,
+      "default": "(NEWID())",
+      "name": "members_id_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "members"
+    },
+    {
+      "column": "created_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "members_created_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "members"
+    },
+    {
+      "column": "id",
+      "nameExplicit": false,
+      "default": "(NEWID())",
+      "name": "workspaces_id_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "workspaces"
+    },
+    {
+      "column": "created_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "workspaces_created_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "workspaces"
+    }
+  ],
+  "renames": []
+}

@@ -2,17 +2,14 @@
 
 Alleen openstaand werk. Structuur en regels staan in ../CLAUDE.md. Vink `[x]` af en haal een fase weg zodra hij klaar is.
 
-## Fase 1 — Fundament (blokkeert de rest)
-- [ ] Appwrite eruit: `appwrite`, `node-appwrite`, `clipboardy`, `appwrite.config.json`, `scripts/fix-appwrite-generation.mjs` en het script `appwrite:generate` weg. De oude code in `src/appwrite/`, `src/types/`, `src/ui/` en `src/settings.ts` verdwijnt per module zodra de vervanger er is.
-- [ ] Drizzle (`drizzle-orm`, `drizzle-kit`, versies en overrides uit go-agreed), `mssql`, `zod` en `vitest` erbij. Controleren dat esbuild `mssql`/tedious goed bundelt en dat het in Obsidian desktop verbindt. `isDesktopOnly: true`.
-- [ ] `src/db/` (verbinding op basis van de instellingen, `schema/`, `custom-types.ts` uit zalmhuys-chat), `src/lib/result.ts`, `drizzle.config.ts` op `.env.local`, `.env.example`.
-- [ ] Testopzet: vitest-projecten `unit` en `integration`, `tests/integration/global-setup.ts` die `<DB_NAME>_test` klaarzet (schema alleen bij gewijzigde hash, zoals go-agreed), een in-memory `VaultPort` en scripts `test`, `test:int`, `test:all`.
-- [ ] Module `connection`: verbinding invullen (server, database, gebruiker, wachtwoord in `secretStorage`), testen, schema aanmaken of bijwerken.
-- [ ] Module `workspaces`: werkruimte maken of kiezen, lid en apparaat registreren, `WorkspaceScope`.
-- [ ] Module `settings`: nieuwe settings-tab die de secties van de modules toont; de oude tab weg.
-- [ ] `main.ts` terug naar alleen levenscyclus; de klasse heet niet meer `MyPlugin`.
+## Fase 1 — Fundament: afmaken
+Gebouwd: Appwrite eruit, Drizzle/mssql/zod/vitest erin, `src/db` met eigen migrator, modules `connection`, `workspaces`, `session`, `settings`, dev-build naar de vault met zelf herladen. Open:
+- [ ] `scripts/create-database.sql` draaien, wachtwoord in `.env.local`, daarna `npm run test:int` groen krijgen (nog nooit tegen een echte server gedraaid).
+- [ ] In Obsidian doorklikken: verbinden, werkruimte maken, meedoen vanaf een tweede apparaat, statusbalk. Vooral: verbindt tedious echt vanuit Obsidian (bundel laadt buiten Obsidian wel).
+- [ ] Bundel is 2,2 MB (tedious, @azure/*, iconv-lite, zod). Later kijken of `zod/mini` en het weglaten van de Azure-login schelen.
 
 ## Fase 2 — Sync
+- [ ] `VaultPort` met een adapter om `app.vault` en een in-memory versie voor de tests (twee apparaten).
 - [ ] Eerste sync: lege werkruimte vullen vanuit de vault, of een lege vault vullen vanuit de werkruimte (met voortgang in een modal).
 - [ ] Heen: vault-events gedebounced naar de database (tekst en binair, checksum, tombstone bij verwijderen, hernoemen als hernoemen).
 - [ ] Terug: poll-ronde op `rowversion`, wijzigingen van anderen in de vault zetten zonder dat ze terug-echoën.

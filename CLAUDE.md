@@ -22,17 +22,25 @@ Dit is de vaste structuur van de codebase. Wijk er alleen vanaf met een bewuste,
 src/
   main.ts                 Alleen de levenscyclus: instellingen laden, modules starten, commands en de settings-tab registreren.
   db/
-    index.ts              De drizzle-verbinding (pool, op basis van de instellingen). Alleen geïmporteerd door features/*/data en db/*.
+    index.ts              De ene verbinding (openDatabase/getDb/closeDatabase). Alleen geïmporteerd door features/*/data en db/*.
+    transaction.ts        transaction(tx => ...): de enige manier waarop use-cases de database raken.
+    migrate.ts            Past de meegebundelde migraties toe bij elk verbinden (applock, één transactie).
+    migrations/           Gegenereerd door `npm run db:generate`; index.ts bundelt ze in main.js. Niet met de hand aanpassen.
+    errors.ts             isUniqueViolation() en andere herkenbare SQL Server-fouten.
     schema/               Eén bestand per tabel (of tabelgroep) + index.ts. Het schema staat centraal.
     schema/custom-types.ts  jsonType<T>() en vectorType (SQL Server 2025 VECTOR), overgenomen uit zalmhuys-chat.
   features/
     <module>/             Zie "Module-opbouw".
-  components/             Obsidian-UI zonder domeinkennis (bevestigmodal, logvenster, statusbalk-item).
-  lib/                    Algemene helpers zonder domeinkennis (result, paden, hashing, tijd).
+  components/             Obsidian-UI zonder domeinkennis (notify.ts: runAction/showError).
+  dev/                    Alleen in de dev-build: zichzelf herladen na een nieuwe build (reload.ts).
+  lib/                    Algemene helpers zonder domeinkennis (result, brand, later paden, hashing, tijd).
 roadmap/                  Openstaand werk (roadmap.md).
-scripts/                  db-admin (testdatabase klaarzetten), reset-db.
+scripts/                  create-database.sql (login en databases, eenmalig als beheerder), index-migrations.mts.
 tests/integration/        Integratietests tegen de testdatabase (zie "Tests").
+tests/obsidian-stub.ts    Het npm-pakket obsidian heeft alleen types; vitest verwijst ernaar.
 ```
+
+**Dev-build:** `npm run dev` kopieert elke build naar `<OBSIDIAN_VAULT>/.obsidian/plugins/<id>/` (`.env.local`) en de plugin herlaadt zichzelf daar (`src/dev/reload.ts`, alleen als `__DEV__`). De vault staat in SharePoint: de pluginbestanden gaan dus mee naar collega's. Zet de plugin daarom niet aan in een gedeelde `community-plugins.json` zonder dat te willen.
 
 ## Module-opbouw
 
@@ -49,7 +57,9 @@ features/<module>/
 
 Niet elke module heeft alle mappen nodig; maak een map pas aan als hij iets bevat. Eén verantwoordelijkheid per bestand; splits zodra een bestand meerdere taken heeft of boven ~200 regels komt.
 
-**Afhankelijkheidsrichting binnen een module** (alleen naar rechts importeren): `ui → use-cases → data → domain`. `domain` importeert niets uit de module zelf, geen `db` en geen `obsidian`. `data` importeert alleen `domain`, `db` en `lib`. `ui` importeert nooit uit `data`.
+**Afhankelijkheidsrichting binnen een module** (alleen naar rechts importeren): `ui → use-cases → data → domain`. `domain` importeert niets uit de module zelf, geen `db` en geen `obsidian`. `data` importeert alleen `domain`, `db` en `lib`. `use-cases` raakt de database alleen via `@/db/transaction` en de eigen `data/`. `ui` importeert nooit uit `data` (types uitgezonderd).
+
+**Per apparaat of gedeeld:** `.obsidian` (en dus `data.json`) gaat via SharePoint naar iedereen. In `data.json` staat alleen wat voor het hele team geldt (de verbinding zonder wachtwoord). Wat per apparaat is staat in `secretStorage` (wachtwoord) of `app.saveLocalStorage` (lid, apparaat, later de sync-basis).
 
 **Tussen modules:** uitsluitend via `features/<module>` (het `index.ts`). Nooit uit `domain/`, `data/`, `use-cases/` of `ui/` van een andere module. Heeft module A iets nodig van B, breid dan de publieke API van B uit.
 
@@ -89,9 +99,9 @@ Wie het contract leest hoeft de interne bestanden niet te lezen. Verandert het c
 
 ## Modules
 
-**Gepland:** `connection` (verbinding instellen en testen, schema aanmaken of bijwerken), `workspaces` (werkruimte maken of kiezen, leden en apparaten), `sync` (bestanden heen en terug, wijzigingen detecteren, conflicten, verwijderen en hernoemen), `presence` (wie heeft welk bestand open, cursorpositie), `history` (herstelpunten per notitie, zoals `page-history` in zalmhuys-chat), `links` (wikilinks en backlinks over de hele werkruimte, zoals `page-links`), `knowledge` (zoekindex: notities in stukken met embeddings, zoeken op betekenis, zoals `knowledge`), `settings` (de settings-tab die de secties van de modules samenvoegt).
+**Gepland:** `sync` (bestanden heen en terug, wijzigingen detecteren, conflicten, verwijderen en hernoemen), `presence` (wie heeft welk bestand open, cursorpositie), `history` (herstelpunten per notitie, zoals `page-history` in zalmhuys-chat), `links` (wikilinks en backlinks over de hele werkruimte, zoals `page-links`), `knowledge` (zoekindex: notities in stukken met embeddings, zoeken op betekenis, zoals `knowledge`).
 
-**Bestaande modules:** nog geen. De huidige code in `src/appwrite/`, `src/ui/`, `src/types/` en `src/settings.ts` is de oude Appwrite-versie en wordt per module vervangen (zie @roadmap/roadmap.md). Neem er geen patroon uit over.
+**Bestaande modules:** `connection` (verbinding instellen, verbinden, schema bijwerken), `workspaces` (werkruimte maken of meedoen, leden en apparaten, de `WorkspaceScope`), `session` (de toestand op dit apparaat, statusbalk), `settings` (data.json en de settings-tab).
 </structure>
 
 <rules>
@@ -100,24 +110,25 @@ Wie het contract leest hoeft de interne bestanden niet te lezen. Verandert het c
     - **Fail fast en expliciete afhandeling:** geen ingeslikte errors en geen lege catches. Ontbrekende data of een onverwachte status is een harde fout (throw). Verwachte fouten (verbinding mislukt, werkruimte bestaat niet, conflict) komen terug als `Result` (`lib/result`); onverwachte fouten gooien. Elke fout is zichtbaar voor de gebruiker (Notice of status in de statusbalk). Vind je oude code met fallbacks of `catch {}`, ruim die meteen op.
     - **Strikte typering:** geen `any`; gebruik `unknown` + parsen met zod, `as const satisfies`, discriminated unions en branded types (`WorkspaceId`, `DeviceId`). Types van database-rijen komen uit het drizzle-schema (`InferSelectModel`/`InferInsertModel`) of uit zod in `domain/`, niet uit handgeschreven interfaces.
     - **Technical debt direct opruimen:** geen backwards-compatibility zolang er geen echte gebruikers zijn. Pas types en tabellen aan en laat TypeScript tonen wat mee moet.
-    - **Abstracties op één plek:** `WorkspaceScope` (uitgegeven door `workspaces` na het kiezen van de werkruimte), `workspaceStore(table)` voor platte tabellen, `VaultPort` voor de vault, `Result` voor verwachte fouten.
+    - **Abstracties op één plek:** `WorkspaceScope` (alleen uitgegeven door `workspaces.openWorkspace`), `transaction()` voor use-cases, `VaultPort` voor de vault (fase 2), `Result` voor verwachte fouten, `runAction()` voor elke knop, elk command en elke achtergrondronde (toont onverwachte fouten als Notice).
     - **Queries alleen in `data/`:** alleen `features/*/data/` en `src/db/*` importeren `db` en tabellen. Kleine, benoemde functies (`findFileByPath`, `listChangedSince`, `upsertFile`). Gebruik joins en transacties; filter niet in JavaScript wat SQL kan.
-    - **Werkruimte-scope (kritiek):** elke `data/`-functie krijgt een `WorkspaceScope`; de `workspaceId` komt nooit uit een ander argument. Elke tabel (behalve `workspaces`) heeft een verplichte `workspace_id` met foreign key en index, en elke query filtert erop.
+    - **Werkruimte-scope (kritiek):** elke `data/`-functie krijgt een `WorkspaceScope`; de `workspaceId` komt nooit uit een ander argument. Enige uitzondering: de data-functies in `workspaces` die de scope opbouwen (werkruimte maken, lid en apparaat registreren). Elke tabel (behalve `workspaces`) heeft een verplichte `workspace_id` met foreign key en index, en elke query filtert erop.
     - **Wijzigingen detecteren:** bestanden hebben een `rowversion`-kolom. De plugin vraagt met een lichte query (`registerInterval`) wat er sinds de laatst geziene versie veranderd is; geen volledige vergelijking van de vault bij elke ronde. Vault-events (`create`, `modify`, `delete`, `rename`) worden gedebounced voordat ze naar de database gaan.
     - **Bestanden:** tekst als `nvarchar(max)`, binaire bestanden als `varbinary(max)`, met een sha-256 checksum. Verwijderen is een tombstone (`deleted_at`), zodat andere apparaten het verwijderen ook doorvoeren. Elk apparaat onthoudt per bestand de checksum van de laatste sync (de basis); zijn lokaal én remote veranderd sinds die basis, dan is het een conflict en gaat er niets verloren.
     - **Afgeleide data:** links, stukken en embeddings zijn volledig afgeleid uit de inhoud van een bestand en worden nooit rechtstreeks beschreven (zoals `page_links` en `page_chunks` in zalmhuys-chat). Links schrijf je in dezelfde transactie als het bestand. De zoekindex loopt los van opslaan: elke wijziging zet `index_status` op `PENDING` en een indexeerlus pakt hem op; opslaan of syncen hangt nooit af van indexeren. Een fout wordt `FAILED` met de foutmelding in de rij, zichtbaar in de plugin. De lus claimt rijen veilig via de database (`UPDATE ... OUTPUT` met `READPAST`), zodat meerdere apparaten tegelijk kunnen draaien zonder dubbel werk.
     - **Vectoren:** `vectorType` met een vaste `VECTOR_DIMENSIONS`; een embedding met andere dimensies is een harde fout. Per stuk het model en een `content_hash` opslaan, zodat ongewijzigde stukken hun embedding houden en wisselen van model een herindexering is. Zoeken met `VECTOR_DISTANCE` in SQL, altijd binnen de werkruimte-scope. Embeddings vragen een externe AI-dienst: dat is opt-in in de instellingen, met duidelijk welke dienst en welke tekst er heen gaat (Obsidian-richtlijn).
     - **Tijd:** alle tijden UTC (`SYSUTCDATETIME()`), formatteren pas in de UI.
-    - **Database:** in ontwikkeling `npx drizzle-kit push` tegen de eigen database. Zodra een echte werkruimte in gebruik is, schakelen we over op migraties (`drizzle-kit generate`) die de plugin bij het verbinden zelf toepast. Conventies: `id` is `varchar(36)` met `NEWID()`; tabelnamen meervoud snake_case; kolommen snake_case in de database, camelCase in code; enums als `varchar` + zod-enum in `domain/`; elke foreign key en elke kolom waarop gefilterd of gesorteerd wordt krijgt een index. Tekstparameters als `VarChar` registreren zoals in go-agreed (`src/db/index.ts`), behalve waar de kolom `nvarchar` is (paden en inhoud).
+    - **Database:** geen `drizzle-kit push`. Na een schemawijziging `npm run db:generate` (migratie + `migrations/index.ts`); de plugin past hem toe bij het verbinden, de tests in hun global-setup. Zo loopt elke database via dezelfde weg. Zolang er geen echte data is, mag je een migratie die nog nergens draait weggooien en opnieuw genereren in plaats van een nieuwe erbij te zetten; datamigraties schrijven we pas als er echte data is. Conventies: `id` is `varchar(36)` met `NEWID()`; tabelnamen meervoud snake_case; kolommen snake_case in de database, camelCase in code; tijden `datetime2` met `SYSUTCDATETIME()`; enums als `varchar` + zod-enum in `domain/`; elke foreign key en elke kolom waarop gefilterd of gesorteerd wordt krijgt een index. Anders dan go-agreed géén globale `mssql.map.register(String, VarChar)`: paden en inhoud zijn `nvarchar` en moeten unicode blijven.
+    - **Rechten:** de plugin logt in met een eigen SQL-login (`scripts/create-database.sql`) met `db_datareader`, `db_datawriter` en `db_ddladmin` op alleen zijn eigen databases.
     - **Obsidian-regels:** registreer alles met `this.register*` (events, intervals, DOM) zodat unload niets laat lekken; commands met stabiele ids; `main.ts` klein; geen netwerkverkeer behalve naar de ingestelde SQL Server; niets buiten de vault lezen of schrijven. `manifest.json` `id` verandert niet meer na de eerste release.
     - **Up-to-date SDK's:** kijk in `package.json` welke versie we gebruiken en raadpleeg de actuele documentatie voordat je code schrijft met Drizzle, mssql, zod of de Obsidian-API; syntax breekt vaak. Drizzle met SQL Server is een rc-versie: neem de versies en overrides uit go-agreed over.
-    - **Twee databases:** de **ontwikkeldatabase** (`DB_NAME` in `.env.local`) is van de gebruiker, met zijn test-vault (`C:/Dev/Obsidian/Main`). De **testdatabase** (`<DB_NAME>_test`) is van de tests en de AI. De AI draait tests ALTIJD tegen de testdatabase; de integratietests weigeren een database die niet op `_test` eindigt.
+    - **Twee databases:** de **ontwikkeldatabase** (`vaultsync`, `DB_NAME` in `.env.local`) is van de gebruiker; daar verbindt de plugin in zijn vault (`OBSIDIAN_VAULT`) mee. De **testdatabase** (`vaultsync_test`) is van de tests en de AI en wordt bij elke run leeggemaakt. De AI draait tests ALTIJD tegen de testdatabase; de integratietests weigeren een database die niet op `_test` eindigt.
     - **Tests:** pragmatisch, het meeste per minuut onderhoud en looptijd.
       - Pure logica in `domain/` en `lib/` (conflictbepaling, paden, checksums) krijgt een `*.test.ts` ernaast (`npm test`, geen database).
       - Sync-flows en werkruimte-scope krijgen een `*.int.test.ts` in `tests/integration/` (`npm run test:int`): twee in-memory vaults als twee apparaten, de echte use-cases tegen de testdatabase. Een scope van werkruimte A mag nooit data van werkruimte B teruggeven. Elke test maakt zijn eigen werkruimte, zodat de bestanden parallel draaien.
       - Nieuw gedrag krijgt een test in dezelfde commit.
       - Snelheidsbudget: unit onder 5 s, `test:int` inclusief klaarzetten onder 10 s, 5 s timeout per test (niet verhogen). Geen sleeps: roep de debounce of de poll-ronde direct aan.
-    - **Zelf verifiëren:** draai na elke wijziging zelf `npx tsc --noEmit`, `npm test` en `npm run build` in mijn shell en los fouten op voordat je de samenvatting geeft; raak je queries of use-cases aan, draai dan ook `npm run test:int`. `npm i` en `npx drizzle-kit push` (testdatabase of op mijn verzoek de ontwikkeldatabase) mag je zelf draaien.
+    - **Zelf verifiëren:** draai na elke wijziging zelf `npx tsc --noEmit`, `npm test` en `npm run build` in mijn shell en los fouten op voordat je de samenvatting geeft; raak je queries of use-cases aan, draai dan ook `npm run test:int`. `npm i` en `npm run db:generate` mag je zelf draaien. `npm run dev` draait de gebruiker zelf (hij kopieert naar de gedeelde vault).
     - **Wat moet ik testen:** sluit elke samenvatting af met een kopje "Testen in Obsidian": wat ik handmatig moet controleren (welke knop, welk bestand, wat verwachten, bij voorkeur met twee vaults op twee apparaten of twee vault-mappen). Is er niets te testen, schrijf dan "Niets te testen in Obsidian" met de reden. Noem ook de uitkomst van tsc en tests.
     - **Committen:** zijn typecheck en tests groen, commit dan zelf. Alleen je eigen wijzigingen. Commit message: één korte regel in het Nederlands (onder ~60 tekens), zonder prefix, zonder body, functioneel beschreven. Nooit pushen.
     - **Roadmap bijhouden:** vink af in @roadmap/roadmap.md en haal afgeronde fases weg; de roadmap bevat alleen openstaand werk.
