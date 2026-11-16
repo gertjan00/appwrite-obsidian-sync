@@ -10,8 +10,8 @@ const define = { __DEV__: "false" };
 
 // Twee soorten tests (zie CLAUDE.md, "Tests"):
 //   unit         pure logica (domain/, lib/), geen database. `npm test`.
-//   integration  echte use-cases tegen de TESTdatabase (<DB_NAME>_test, nooit de ontwikkeldatabase). global-setup.ts
-//                zet hem per run klaar: aanmaken als hij ontbreekt, alle tabellen weg, migraties opnieuw.
+//   integration  echte use-cases tegen de database uit .env.local. global-setup.ts past alleen de migraties toe;
+//                elk testbestand ruimt zijn eigen werkruimtes op (setup.ts). Er wordt niets weggegooid.
 // Per test 5 s: een test die daar tegenaan zit is een fout in de test of de code. Verhoog hem niet.
 export default defineConfig({
 	resolve: { alias },

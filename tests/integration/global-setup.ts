@@ -1,19 +1,18 @@
 import { runMigrations } from "@/db/migrate";
 import { migrations } from "@/db/migrations";
-import { connectTo, dropAllTables, ensureDatabase, testDatabaseConfig } from "./test-database";
+import { connectTo, testDatabaseConfig } from "./test-database";
 
-// Eén keer per run: database aanmaken als hij ontbreekt, alle tabellen weg en de migraties opnieuw (via dezelfde
-// migrator als de plugin). Bij dit kleine schema is dat sneller dan bijhouden wat er veranderd is.
+// Eén keer per run: ontbrekende migraties toepassen, precies zoals de plugin bij het verbinden doet. Er wordt niets
+// weggegooid; de tests ruimen hun eigen werkruimtes op (setup.ts).
 export default async function setup(): Promise<void> {
 	const started = Date.now();
 	const config = testDatabaseConfig();
-	await ensureDatabase(config);
-	const pool = await connectTo(config, config.database);
+	const pool = await connectTo(config);
 	try {
-		await dropAllTables(pool);
-		await runMigrations(pool, migrations);
+		const ran = await runMigrations(pool, migrations);
+		const note = ran.length > 0 ? `, migraties: ${ran.join(", ")}` : "";
+		console.log(`Database ${config.database} klaar in ${Date.now() - started} ms${note}`);
 	} finally {
 		await pool.close();
 	}
-	console.log(`Testdatabase ${config.database} klaar in ${Date.now() - started} ms`);
 }

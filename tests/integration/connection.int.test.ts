@@ -25,7 +25,7 @@ describe("verbinden", () => {
 
 describe("migraties", () => {
 	it("twee apparaten tegelijk migreren zonder fout", async () => {
-		const pools = await Promise.all([connectTo(config, config.database), connectTo(config, config.database)]);
+		const pools = await Promise.all([connectTo(config), connectTo(config)]);
 		try {
 			const ran = await Promise.all(pools.map((pool) => runMigrations(pool, migrations)));
 			expect(ran).toEqual([[], []]);
