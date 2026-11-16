@@ -7,7 +7,7 @@ export interface ConnectionSectionProps {
 	// wordt hier direct aangepast; save() bewaart hem
 	settings: ConnectionSettings;
 	save(): Promise<void>;
-	// korte status onder de kop, bijv. "Verbonden met vaultsync" of de foutmelding
+	// korte status onder de kop, bijv. "Verbonden met obsidian" of de foutmelding
 	status: { text: string; isError: boolean };
 	busy: boolean;
 	connect(): Promise<void>;
