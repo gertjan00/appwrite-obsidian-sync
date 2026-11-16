@@ -4,7 +4,7 @@ Alleen openstaand werk. Structuur en regels staan in ../CLAUDE.md. Vink `[x]` af
 
 ## Fase 1 — Fundament: afmaken
 Gebouwd: Appwrite eruit, Drizzle/mssql/zod/vitest erin, `src/db` met eigen migrator, modules `connection`, `workspaces`, `session`, `settings`, dev-build naar de vault met zelf herladen. Open:
-- [ ] Wachtwoord van `obsidian` in `.env.local`, daarna `npm run test:int` groen krijgen (nog nooit tegen een echte server gedraaid). `Obsidian_test` is niet meer nodig en mag weg.
+- [ ] `Obsidian_test` mag weg uit SQL02 (niet meer nodig).
 - [ ] In Obsidian doorklikken: verbinden, werkruimte maken, meedoen vanaf een tweede apparaat, statusbalk. Vooral: verbindt tedious echt vanuit Obsidian (bundel laadt buiten Obsidian wel).
 - [ ] Bundel is 2,2 MB (tedious, @azure/*, iconv-lite, zod). Later kijken of `zod/mini` en het weglaten van de Azure-login schelen.
 
