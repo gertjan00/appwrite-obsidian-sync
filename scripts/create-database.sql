@@ -8,8 +8,8 @@
 USE master;
 GO
 
-IF SUSER_ID(N'Obsidian') IS NULL
-	CREATE LOGIN [Obsidian] WITH PASSWORD = N'<kies een sterk wachtwoord>', CHECK_POLICY = ON, DEFAULT_DATABASE = [Obsidian];
+IF SUSER_ID(N'obsidian') IS NULL
+	CREATE LOGIN [obsidian] WITH PASSWORD = N'<kies een sterk wachtwoord>', CHECK_POLICY = ON, DEFAULT_DATABASE = [Obsidian];
 GO
 
 IF DB_ID(N'Obsidian') IS NULL CREATE DATABASE [Obsidian];
@@ -24,16 +24,16 @@ GO
 -- Per database: lezen, schrijven en tabellen beheren (nodig voor de migraties). Geen rechten daarbuiten.
 USE [Obsidian];
 GO
-IF USER_ID(N'Obsidian') IS NULL CREATE USER [Obsidian] FOR LOGIN [Obsidian];
-ALTER ROLE db_datareader ADD MEMBER [Obsidian];
-ALTER ROLE db_datawriter ADD MEMBER [Obsidian];
-ALTER ROLE db_ddladmin ADD MEMBER [Obsidian];
+IF USER_ID(N'obsidian') IS NULL CREATE USER [obsidian] FOR LOGIN [obsidian];
+ALTER ROLE db_datareader ADD MEMBER [obsidian];
+ALTER ROLE db_datawriter ADD MEMBER [obsidian];
+ALTER ROLE db_ddladmin ADD MEMBER [obsidian];
 GO
 
 USE [Obsidian_test];
 GO
-IF USER_ID(N'Obsidian') IS NULL CREATE USER [Obsidian] FOR LOGIN [Obsidian];
-ALTER ROLE db_datareader ADD MEMBER [Obsidian];
-ALTER ROLE db_datawriter ADD MEMBER [Obsidian];
-ALTER ROLE db_ddladmin ADD MEMBER [Obsidian];
+IF USER_ID(N'obsidian') IS NULL CREATE USER [obsidian] FOR LOGIN [obsidian];
+ALTER ROLE db_datareader ADD MEMBER [obsidian];
+ALTER ROLE db_datawriter ADD MEMBER [obsidian];
+ALTER ROLE db_ddladmin ADD MEMBER [obsidian];
 GO
