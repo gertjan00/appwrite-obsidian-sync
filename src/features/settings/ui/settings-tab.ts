@@ -52,6 +52,7 @@ export class SettingsTab extends PluginSettingTab {
 			workspace: state.workspace,
 			error: state.workspaceError,
 			workspaces: state.workspaces,
+			suggestedWorkspaceName: this.app.vault.getName(),
 			join: async (workspaceId, memberName) => {
 				const result = await session.join(workspaceId, memberName);
 				if (!result.ok) new Notice(result.error);

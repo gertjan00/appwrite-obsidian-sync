@@ -9,6 +9,8 @@ export interface WorkspaceSectionProps {
 	// waarom de bewaarde werkruimte niet geopend kon worden
 	error: string | null;
 	workspaces: readonly WorkspaceSummary[];
+	// vooraf ingevuld bij Nieuwe werkruimte: de naam van de vault
+	suggestedWorkspaceName: string;
 	join(workspaceId: WorkspaceId, memberName: string): Promise<void>;
 	create(workspaceName: string, memberName: string): Promise<void>;
 	leave(): Promise<void>;
@@ -54,10 +56,15 @@ export function renderWorkspaceSection(containerEl: HTMLElement, props: Workspac
 			);
 	}
 
-	let workspaceName = "";
+	let workspaceName = props.suggestedWorkspaceName;
 	new Setting(containerEl)
 		.setName("Nieuwe werkruimte")
-		.addText((text) => text.setPlaceholder("Naam").onChange((value) => (workspaceName = value)))
+		.addText((text) =>
+			text
+				.setPlaceholder("Naam")
+				.setValue(workspaceName)
+				.onChange((value) => (workspaceName = value)),
+		)
 		.addButton((button) => {
 			button.setButtonText("Maken").onClick(() => runAction(() => props.create(workspaceName, memberName)));
 			if (!first) button.setCta();
