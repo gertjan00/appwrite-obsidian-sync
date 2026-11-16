@@ -38,6 +38,8 @@ export async function connectTo(config: DatabaseConfig): Promise<mssql.Connectio
 const DELETE_WORKSPACES = `
 DECLARE @ids TABLE (id varchar(36));
 INSERT INTO @ids SELECT id FROM workspaces WHERE LEFT(name, LEN(@prefix)) = @prefix;
+DELETE FROM device_files WHERE workspace_id IN (SELECT id FROM @ids);
+DELETE FROM files WHERE workspace_id IN (SELECT id FROM @ids);
 DELETE FROM devices WHERE workspace_id IN (SELECT id FROM @ids);
 DELETE FROM members WHERE workspace_id IN (SELECT id FROM @ids);
 DELETE FROM workspaces WHERE id IN (SELECT id FROM @ids);

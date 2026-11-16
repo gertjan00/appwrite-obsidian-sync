@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { datetime2, index, mssqlTable, nvarchar, unique, varchar } from "drizzle-orm/mssql-core";
+import { versionType } from "./custom-types";
 
 // Een werkruimte is één gedeelde vault. Een database kan er meerdere hebben.
 export const workspaces = mssqlTable(
@@ -47,6 +48,8 @@ export const devices = mssqlTable(
 			.references(() => members.id),
 		// bijv. de computernaam, zodat een lid zijn apparaten uit elkaar houdt
 		name: nvarchar("name", { length: 100 }).notNull(),
+		// tot welke files.version dit apparaat wijzigingen heeft opgehaald; null = nog nooit
+		pullCursor: versionType("pull_cursor"),
 	},
 	(table) => [index("ix_devices_workspace").on(table.workspaceId), index("ix_devices_member").on(table.memberId)],
 );

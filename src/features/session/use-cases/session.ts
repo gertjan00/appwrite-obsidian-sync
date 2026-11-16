@@ -1,6 +1,7 @@
 import { App } from "obsidian";
 import { connect, disconnect } from "@/features/connection";
 import type { PluginSettings } from "@/features/settings";
+import { loadSyncEnabled, saveSyncEnabled, SyncController, SyncEvents, SyncStatus, VaultPort } from "@/features/sync";
 import {
 	createWorkspace,
 	joinWorkspace,
@@ -32,16 +33,22 @@ export interface SessionHost {
 	app: App;
 	settings: PluginSettings;
 	deviceName: string;
+	vault: VaultPort;
+	syncEvents: SyncEvents;
 }
 
-// De toestand van de plugin op dit apparaat: verbonden of niet, en in welke werkruimte. De settings-tab en de
+// De toestand van de plugin op dit apparaat: verbonden of niet, in welke werkruimte, en of de sync draait. De settings-tab en de
 // statusbalk luisteren mee (onChange). Verwachte fouten worden state of een Result; onverwachte gooien door
 // naar de aanroeper (runAction toont ze).
 export class Session {
 	private current: SessionState = { kind: "not-configured" };
 	private readonly listeners = new Set<() => void>();
+	private sync: SyncController | null = null;
+	private enabled: boolean;
 
-	public constructor(private readonly host: SessionHost) {}
+	public constructor(private readonly host: SessionHost) {
+		this.enabled = loadSyncEnabled(host.app);
+	}
 
 	public get state(): SessionState {
 		return this.current;
@@ -54,7 +61,62 @@ export class Session {
 
 	private set(state: SessionState): void {
 		this.current = state;
+		this.updateSync();
+		this.notify();
+	}
+
+	private notify(): void {
 		for (const listener of this.listeners) listener();
+	}
+
+	// ---- sync -----------------------------------------------------------------
+
+	public get syncEnabled(): boolean {
+		return this.enabled;
+	}
+
+	// null = sync draait niet (uit, of geen open werkruimte)
+	public get syncStatus(): SyncStatus | null {
+		return this.sync ? this.sync.status : null;
+	}
+
+	public async setSyncEnabled(enabled: boolean): Promise<void> {
+		this.enabled = enabled;
+		saveSyncEnabled(this.host.app, enabled);
+		this.updateSync();
+		this.notify();
+		await this.syncTick();
+	}
+
+	// De sync draait precies zolang er een open werkruimte is en hij op dit apparaat aan staat.
+	private updateSync(): void {
+		const workspace = this.current.kind === "connected" ? this.current.workspace : null;
+		const wanted = this.enabled && workspace !== null;
+		if (this.sync && (!wanted || this.syncDevice !== workspace?.scope.deviceId)) {
+			this.sync.dispose();
+			this.sync = null;
+			this.syncDevice = null;
+		}
+		if (wanted && workspace && !this.sync) {
+			this.sync = new SyncController(workspace.scope, this.host.vault, workspace.memberName, this.host.syncEvents);
+			this.syncDevice = workspace.scope.deviceId;
+			this.sync.onChange(() => this.notify());
+		}
+	}
+
+	private syncDevice: string | null = null;
+
+	public async syncTick(): Promise<void> {
+		if (this.sync) await this.sync.tick();
+	}
+
+	public markDirty(path: string): void {
+		this.sync?.markDirty(path);
+	}
+
+	public async confirmDeletes(): Promise<void> {
+		if (!this.sync) throw new Error("De sync draait niet.");
+		await this.sync.confirmDeletes();
 	}
 
 	public async connect(): Promise<void> {
@@ -113,6 +175,8 @@ export class Session {
 	}
 
 	public async close(): Promise<void> {
+		this.sync?.dispose();
+		this.sync = null;
 		await disconnect();
 		this.listeners.clear();
 	}

@@ -22,3 +22,8 @@ export class SecretComponent {
 }
 export class Plugin {}
 export class PluginSettingTab {}
+export class TFile {}
+export class TAbstractFile {}
+export function normalizePath(path: string): string {
+	return notInTests(`normalizePath(${path})`);
+}

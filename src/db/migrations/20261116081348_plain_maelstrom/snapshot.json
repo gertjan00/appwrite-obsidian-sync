@@ -1,0 +1,818 @@
+{
+  "version": "2",
+  "dialect": "mssql",
+  "id": "e542dd7c-037c-4b66-aeac-42242b938c40",
+  "prevIds": [
+    "9645bd65-6a10-427e-856e-57d6889c6d13"
+  ],
+  "ddl": [
+    {
+      "name": "devices",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "name": "members",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "name": "workspaces",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "name": "device_files",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "name": "files",
+      "entityType": "tables",
+      "schema": "dbo"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "last_seen_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "workspace_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "member_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "binary(8)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "name": "pull_cursor",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "devices"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "workspace_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "varchar(7)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "color",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "members"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "workspaces"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "workspaces"
+    },
+    {
+      "type": "nvarchar(200)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "workspaces"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "device_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "device_files"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "file_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "device_files"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "workspace_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "device_files"
+    },
+    {
+      "type": "varchar(64)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "name": "checksum",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "device_files"
+    },
+    {
+      "type": "binary(8)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "device_files"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "synced_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "device_files"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "workspace_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "nvarchar(800)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "path",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "varchar(6)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "kind",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "nvarchar(max)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "name": "text_content",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "varbinary(max)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "name": "binary_content",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "varchar(64)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "name": "checksum",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "size",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "datetime2",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "name": "deleted_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "updated_by_member_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "varchar(36)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "name": "updated_by_device_id",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "type": "rowversion",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "schema": "dbo",
+      "entityType": "columns",
+      "table": "files"
+    },
+    {
+      "columns": [
+        {
+          "value": "workspace_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_devices_workspace",
+      "entityType": "indexes",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "member_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_devices_member",
+      "entityType": "indexes",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "workspace_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_members_workspace",
+      "entityType": "indexes",
+      "table": "members",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "workspace_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_device_files_workspace",
+      "entityType": "indexes",
+      "table": "device_files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "file_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_device_files_file",
+      "entityType": "indexes",
+      "table": "device_files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "workspace_id",
+          "isExpression": false
+        },
+        {
+          "value": "version",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_files_workspace_version",
+      "entityType": "indexes",
+      "table": "files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "updated_by_member_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_files_updated_by_member",
+      "entityType": "indexes",
+      "table": "files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        {
+          "value": "updated_by_device_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "name": "ix_files_updated_by_device",
+      "entityType": "indexes",
+      "table": "files",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "workspace_id",
+        "name"
+      ],
+      "name": "uq_members_workspace_name",
+      "entityType": "uniques",
+      "table": "members",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "name"
+      ],
+      "name": "uq_workspaces_name",
+      "entityType": "uniques",
+      "table": "workspaces",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "workspace_id",
+        "path"
+      ],
+      "name": "uq_files_workspace_path",
+      "entityType": "uniques",
+      "table": "files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "workspace_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "workspaces",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "devices_workspace_id_workspaces_id_fk",
+      "entityType": "fks",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "member_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "members",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "devices_member_id_members_id_fk",
+      "entityType": "fks",
+      "table": "devices",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "workspace_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "workspaces",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "members_workspace_id_workspaces_id_fk",
+      "entityType": "fks",
+      "table": "members",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "device_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "devices",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "device_files_device_id_devices_id_fk",
+      "entityType": "fks",
+      "table": "device_files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "file_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "files",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "device_files_file_id_files_id_fk",
+      "entityType": "fks",
+      "table": "device_files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "workspace_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "workspaces",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "device_files_workspace_id_workspaces_id_fk",
+      "entityType": "fks",
+      "table": "device_files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "workspace_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "workspaces",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "files_workspace_id_workspaces_id_fk",
+      "entityType": "fks",
+      "table": "files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "updated_by_member_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "members",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "files_updated_by_member_id_members_id_fk",
+      "entityType": "fks",
+      "table": "files",
+      "schema": "dbo"
+    },
+    {
+      "columns": [
+        "updated_by_device_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "devices",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "files_updated_by_device_id_devices_id_fk",
+      "entityType": "fks",
+      "table": "files",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "device_id",
+        "file_id"
+      ],
+      "name": "device_files_pkey",
+      "entityType": "pks",
+      "table": "device_files",
+      "schema": "dbo"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "name": "devices_pkey",
+      "table": "devices",
+      "schema": "dbo",
+      "entityType": "pks"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "name": "members_pkey",
+      "table": "members",
+      "schema": "dbo",
+      "entityType": "pks"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "name": "workspaces_pkey",
+      "table": "workspaces",
+      "schema": "dbo",
+      "entityType": "pks"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "name": "files_pkey",
+      "table": "files",
+      "schema": "dbo",
+      "entityType": "pks"
+    },
+    {
+      "column": "id",
+      "nameExplicit": false,
+      "default": "(NEWID())",
+      "name": "devices_id_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "devices"
+    },
+    {
+      "column": "created_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "devices_created_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "devices"
+    },
+    {
+      "column": "last_seen_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "devices_last_seen_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "devices"
+    },
+    {
+      "column": "id",
+      "nameExplicit": false,
+      "default": "(NEWID())",
+      "name": "members_id_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "members"
+    },
+    {
+      "column": "created_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "members_created_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "members"
+    },
+    {
+      "column": "id",
+      "nameExplicit": false,
+      "default": "(NEWID())",
+      "name": "workspaces_id_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "workspaces"
+    },
+    {
+      "column": "created_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "workspaces_created_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "workspaces"
+    },
+    {
+      "column": "synced_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "device_files_synced_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "device_files"
+    },
+    {
+      "column": "id",
+      "nameExplicit": false,
+      "default": "(NEWID())",
+      "name": "files_id_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "files"
+    },
+    {
+      "column": "updated_at",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "name": "files_updated_at_default",
+      "entityType": "defaults",
+      "schema": "dbo",
+      "table": "files"
+    }
+  ],
+  "renames": []
+}
