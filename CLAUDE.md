@@ -132,7 +132,7 @@ Wie het contract leest hoeft de interne bestanden niet te lezen. Verandert het c
       - Snelheidsbudget: unit onder 5 s; `test:int` is netwerkgebonden (SQL02 kost ~90 ms per vraag) en blijft onder 30 s; 5 s timeout per test (niet verhogen). Wordt een test te traag, maak dan de code zuiniger met vragen (pakketten) of splits het testbestand, zodat bestanden parallel draaien. Geen sleeps: roep de debounce of de poll-ronde direct aan.
     - **Zelf verifiëren:** draai na elke wijziging zelf `npx tsc --noEmit`, `npm test` en `npm run build` in mijn shell en los fouten op voordat je de samenvatting geeft; raak je queries of use-cases aan, draai dan ook `npm run test:int`. `npm i` en `npm run db:generate` mag je zelf draaien. `npm run dev` draait de gebruiker zelf (hij kopieert naar de gedeelde vault).
     - **Wat moet ik testen:** sluit elke samenvatting af met een kopje "Testen in Obsidian": wat ik handmatig moet controleren (welke knop, welk bestand, wat verwachten, bij voorkeur met twee vaults op twee apparaten of twee vault-mappen). Is er niets te testen, schrijf dan "Niets te testen in Obsidian" met de reden. Noem ook de uitkomst van tsc en tests.
-    - **Committen:** zijn typecheck en tests groen, commit dan zelf. Alleen je eigen wijzigingen. Commit message: één korte regel in het Nederlands (onder ~60 tekens), zonder prefix, zonder body, functioneel beschreven. Nooit pushen.
+    - **Committen:** zijn typecheck en tests groen, commit dan zelf. Alleen je eigen wijzigingen. Commit message: één korte regel in het Nederlands (onder ~60 tekens), zonder prefix, zonder body, functioneel beschreven.
     - **Roadmap bijhouden:** vink af in @roadmap/roadmap.md en haal afgeronde fases weg; de roadmap bevat alleen openstaand werk.
     - **Releasen:** versie in `manifest.json` (SemVer) en `versions.json`; GitHub-release met tag gelijk aan de versie, zonder `v`, met `main.js`, `manifest.json` en `styles.css` als losse bestanden. Build-artefacten (`main.js`, `node_modules`) nooit committen.
   </do>
@@ -146,13 +146,12 @@ Wie het contract leest hoeft de interne bestanden niet te lezen. Verandert het c
     - **Geen nieuwe losse `utils`/`services`/`helpers`-mappen** en geen bestanden in de root van `src` behalve `main.ts`.
     - **Geen onvolledige codeblokken in de chat** (`// ... rest blijft hetzelfde`); toon dan de hele functie of het hele bestand.
     - **Geen trial & error bij type errors** en geen `as any`: zoek de juiste syntax voor die versie op.
-    - **Nooit het project naar een eigen omgeving halen:** commands draaien alleen in mijn shell. Lukt een command niet, geef het dan als codeblok.
   </dont>
 </rules>
 
 <workflow>
 1. Lees de context en de betrokken bestanden; begin bij het `index.ts` van de module.
-2. Volg @roadmap/roadmap.md. Na mijn akkoord geen lange planfase: bouwen, testen, committen.
+2. Volg @roadmap/roadmap.md.
 3. Volg `<structure>` en `<rules>`. Twijfel je over een patroon, kijk hoe go-agreed het oploste.
 4. Verifieer met tsc, tests en build in mijn shell, werk het uitleg-blok en de roadmap bij, commit als alles groen is en geef een korte samenvatting: wat en waarom, afgesloten met "Testen in Obsidian".
 </workflow>
