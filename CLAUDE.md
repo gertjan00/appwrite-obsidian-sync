@@ -16,8 +16,6 @@ We bouwen een Obsidian-plugin die een vault met een team deelt via SQL Server. I
 </context>
 
 <structure>
-Dit is de vaste structuur van de codebase. Wijk er alleen vanaf met een bewuste, besproken reden.
-
 ```
 src/
   main.ts                 Alleen de levenscyclus: instellingen laden, modules starten, commands en de settings-tab registreren.
@@ -123,15 +121,12 @@ Wie het contract leest hoeft de interne bestanden niet te lezen. Verandert het c
     - **Database:** geen `drizzle-kit push`. Na een schemawijziging `npm run db:generate` (migratie + `migrations/index.ts`); de plugin past hem toe bij het verbinden, de tests in hun global-setup. Zo loopt elke database via dezelfde weg. Zolang er geen echte data is, mag je een migratie die nog nergens draait weggooien en opnieuw genereren in plaats van een nieuwe erbij te zetten; datamigraties schrijven we pas als er echte data is. Conventies: `id` is `varchar(36)` met `NEWID()`; tabelnamen meervoud snake_case; kolommen snake_case in de database, camelCase in code; tijden `datetime2` met `SYSUTCDATETIME()`; enums als `varchar` + zod-enum in `domain/`; elke foreign key en elke kolom waarop gefilterd of gesorteerd wordt krijgt een index. Anders dan go-agreed géén globale `mssql.map.register(String, VarChar)`: paden en inhoud zijn `nvarchar` en moeten unicode blijven.
     - **Rechten:** de plugin logt in met een eigen SQL-login (`scripts/create-database.sql`) met `db_datareader`, `db_datawriter` en `db_ddladmin` op alleen zijn eigen databases.
     - **Obsidian-regels:** registreer alles met `this.register*` (events, intervals, DOM) zodat unload niets laat lekken; commands met stabiele ids; `main.ts` klein; geen netwerkverkeer behalve naar de ingestelde SQL Server; niets buiten de vault lezen of schrijven. `manifest.json` `id` verandert niet meer na de eerste release.
-    - **Up-to-date SDK's:** kijk in `package.json` welke versie we gebruiken en raadpleeg de actuele documentatie voordat je code schrijft met Drizzle, mssql, zod of de Obsidian-API; syntax breekt vaak. Drizzle met SQL Server is een rc-versie: neem de versies en overrides uit go-agreed over.
     - **Eén database:** zolang alleen de ontwikkelaar de plugin gebruikt, draaien de plugin (in de vault `OBSIDIAN_VAULT`) en de integratietests op dezelfde database (`Obsidian`, `DB_NAME` in `.env.local`). De tests gooien niets weg: ze passen alleen de migraties toe, maken werkruimtes met een eigen voorvoegsel (`uniqueName` in `tests/integration/builders.ts`) en ruimen die na afloop op. Gaat het team de database gebruiken, dan krijgen de tests eerst weer een eigen database (roadmap).
     - **Tests:**
       - Pure logica in `domain/` en `lib/` (conflictbepaling, paden, checksums) krijgt een `*.test.ts` ernaast (`npm test`, geen database).
       - Sync-flows en werkruimte-scope krijgen een `*.int.test.ts` in `tests/integration/` (`npm run test:int`): twee in-memory vaults als twee apparaten, de echte use-cases tegen de database. Een scope van werkruimte A mag nooit data van werkruimte B teruggeven. Elke test maakt zijn eigen werkruimte, zodat de bestanden parallel draaien.
-      - Nieuw gedrag krijgt een test in dezelfde commit.
       - Snelheidsbudget: unit onder 5 s; `test:int` is netwerkgebonden (SQL02 kost ~90 ms per vraag) en blijft onder 30 s; 5 s timeout per test (niet verhogen). Wordt een test te traag, maak dan de code zuiniger met vragen (pakketten) of splits het testbestand, zodat bestanden parallel draaien. Geen sleeps: roep de debounce of de poll-ronde direct aan.
-    - **Zelf verifiëren:** draai na elke wijziging zelf `npx tsc --noEmit`, `npm test` en `npm run build` in mijn shell en los fouten op voordat je de samenvatting geeft; raak je queries of use-cases aan, draai dan ook `npm run test:int`. `npm i` en `npm run db:generate` mag je zelf draaien. `npm run dev` draait de gebruiker zelf (hij kopieert naar de gedeelde vault).
-    - **Wat moet ik testen:** sluit elke samenvatting af met een kopje "Testen in Obsidian": wat ik handmatig moet controleren (welke knop, welk bestand, wat verwachten, bij voorkeur met twee vaults op twee apparaten of twee vault-mappen). Is er niets te testen, schrijf dan "Niets te testen in Obsidian" met de reden. Noem ook de uitkomst van tsc en tests.
+    - **Controle:** `npx tsc --noEmit`, `npm test` en `npm run build`; raak je queries of use-cases aan, dan ook `npm run test:int`. `npm run dev` draait de gebruiker zelf (hij kopieert naar de gedeelde vault).
     - **Commitbericht:** één korte regel in het Nederlands (onder ~60 tekens), zonder prefix, zonder body, functioneel beschreven.
     - **Roadmap bijhouden:** vink af in @roadmap/roadmap.md en haal afgeronde fases weg; de roadmap bevat alleen openstaand werk.
     - **Releasen:** versie in `manifest.json` (SemVer) en `versions.json`; GitHub-release met tag gelijk aan de versie, zonder `v`, met `main.js`, `manifest.json` en `styles.css` als losse bestanden. Build-artefacten (`main.js`, `node_modules`) nooit committen.
@@ -144,14 +139,6 @@ Wie het contract leest hoeft de interne bestanden niet te lezen. Verandert het c
     - **Geen query zonder werkruimte-scope.**
     - **Geen SQL-wachtwoord buiten `secretStorage`.**
     - **Geen nieuwe losse `utils`/`services`/`helpers`-mappen** en geen bestanden in de root van `src` behalve `main.ts`.
-    - **Geen onvolledige codeblokken in de chat** (`// ... rest blijft hetzelfde`); toon dan de hele functie of het hele bestand.
-    - **Geen trial & error bij type errors** en geen `as any`: zoek de juiste syntax voor die versie op.
   </dont>
 </rules>
 
-<workflow>
-1. Lees de context en de betrokken bestanden; begin bij het `index.ts` van de module.
-2. Volg @roadmap/roadmap.md.
-3. Volg `<structure>` en `<rules>`. Twijfel je over een patroon, kijk hoe go-agreed het oploste.
-4. Verifieer met tsc, tests en build in mijn shell, werk het uitleg-blok en de roadmap bij, commit als alles groen is en geef een korte samenvatting: wat en waarom, afgesloten met "Testen in Obsidian".
-</workflow>
